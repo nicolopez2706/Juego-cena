@@ -82,7 +82,10 @@
 
   /* ---------- Render ---------- */
   function render() {
-    if (!(cargado.e && cargado.j && cargado.v) && estado.fase !== "lobby") return; // espera datos iniciales
+    if (!(cargado.e && cargado.j && cargado.v)) { // espera los datos iniciales (evita mostrar una pantalla equivocada)
+      root.innerHTML = '<div class="pin-wrap"><div class="pin-box"><div style="font-size:60px">⏳</div><p class="sub">Conectando…</p></div></div>';
+      return;
+    }
     const sig = estado.fase + ":" + estado.q;
     const animar = sig !== sigRender;
     sigRender = sig;
