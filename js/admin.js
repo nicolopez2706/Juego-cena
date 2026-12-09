@@ -7,9 +7,6 @@
   banner();
 
   /* ---------- Acceso con PIN ---------- */
-  if (sessionStorage.getItem("cena.adminok") === "1") iniciar();
-  else pedirPin();
-
   function pedirPin() {
     root.innerHTML = `<div class="pin-wrap"><div class="pin-box">
       <div style="font-size:60px">🔐</div>
@@ -86,6 +83,7 @@
       root.innerHTML = '<div class="pin-wrap"><div class="pin-box"><div style="font-size:60px">⏳</div><p class="sub">Conectando…</p></div></div>';
       return;
     }
+    if (hayDatosPrevios() && sessionStorage.getItem("cena.cont") !== "1") { root.innerHTML = vistaEntrada(); return; }
     const sig = estado.fase + ":" + estado.q;
     const animar = sig !== sigRender;
     sigRender = sig;
@@ -98,6 +96,25 @@
 
     root.innerHTML = cabecera() + `<main class="a-main${animar ? " anim" : ""}">${cuerpo}</main>` + (modalAbierto ? modalHtml() : "");
     posRender();
+  }
+
+  /* Si al abrir el panel quedaron datos de una prueba o de un juego en curso, se pregunta qué hacer */
+  function hayDatosPrevios() {
+    return estado.fase !== "lobby" || Object.keys(votos).length > 0;
+  }
+  function vistaEntrada() {
+    const nj = Object.keys(jugadores).length;
+    const nv = Object.keys(votos).length;
+    const donde = estado.fase === "lobby" ? "El juego todavía no empezó, pero"
+      : estado.fase === "final" ? "El juego está en el resumen final y"
+      : `El juego está en la pregunta ${estado.q + 1} de ${N} y`;
+    return `<div class="pin-wrap"><div class="pin-box">
+      <div style="font-size:60px">🎮</div>
+      <h1 class="titulo">Hay datos guardados</h1>
+      <p class="sub">${donde} quedaron ${nj} jugador${nj === 1 ? "" : "es"} y ${nv} persona${nv === 1 ? "" : "s"} con votos.<br><br>Si es una prueba, empezá de cero. Si se cortó la tablet en plena cena, continuá.</p>
+      <button class="btn primario" data-act="continuar">▶ Continuar donde quedó</button>
+      <button class="btn sec peligro" data-act="empezar0">🗑 Empezar de cero (borra todo)</button>
+    </div></div>`;
   }
 
   function cabecera() {
@@ -271,7 +288,18 @@
     if (!b) return;
     const q = estado.q;
     switch (b.dataset.act) {
-      case "comenzar": setEstado("votando", 0); break;
+      case "comenzar":
+        // arranca siempre con los votos en cero, por si quedó algo de una prueba
+        sessionStorage.setItem("cena.cont", "1");
+        db.set("votos", null).then(() => setEstado("votando", 0));
+        break;
+      case "continuar": sessionStorage.setItem("cena.cont", "1"); render(); break;
+      case "empezar0":
+        if (confirm("¿Borrar TODOS los votos y jugadores y empezar de cero?")) {
+          sessionStorage.setItem("cena.cont", "1");
+          db.set("", null).then(() => toast("Juego reiniciado"));
+        }
+        break;
       case "cerrar": setEstado("resultados", q); break;
       case "revelar": {
         const { top } = top5(q);
@@ -290,6 +318,7 @@
       case "reset":
         if (confirm("¿Seguro? Se borran TODOS los votos y los jugadores conectados.")) {
           modalAbierto = false;
+          sessionStorage.setItem("cena.cont", "1");
           db.set("", null).then(() => toast("Juego reiniciado"));
         }
         break;
@@ -303,4 +332,8 @@
     try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (e) { /* no soportado */ }
   }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pedirPantallaEncendida(); });
+
+  /* ---------- Arranque (al final, cuando ya está todo declarado) ---------- */
+  if (sessionStorage.getItem("cena.adminok") === "1") iniciar();
+  else pedirPin();
 })();
