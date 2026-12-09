@@ -9,13 +9,13 @@
 window.CENA_CONFIG = {
   TITULO: "Cena de Fin de Año",
   EMPRESA: "SERVELEC",
-  ADMIN_PIN: "1111",
+  ADMIN_PIN: "1234",
 
   FIREBASE: {
-    apiKey: "",
-    authDomain: "",
-    databaseURL: "",   // ej: "https://servelec-cena-default-rtdb.firebaseio.com"
-    projectId: "",
-    appId: ""
+    apiKey: "AIzaSyDBCVepL5GyuHQzeCAQu5ZxEat_amik0t0",
+    authDomain: "servelec-cena.firebaseapp.com",
+    databaseURL: "https://servelec-cena-default-rtdb.firebaseio.com",
+    projectId: "servelec-cena",
+    appId: "1:1035923400819:web:108ab8dbe44349d8342206"
   }
 };
