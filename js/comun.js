@@ -1,4 +1,4 @@
-/* Utilidades compartidas + capa de datos (Firebase o modo local) */
+/* Utilidades compartidas + capa de datos (Firebase) */
 (function () {
   "use strict";
   const cfg = window.CENA_CONFIG;
@@ -68,13 +68,12 @@
     })(t0);
   }
 
-  /* ---------- Capa de datos ---------- */
+  /* ---------- Capa de datos (Firebase) ---------- */
   const tieneFb = !!(cfg.FIREBASE && cfg.FIREBASE.databaseURL);
-  let modo = "local";
+  let modo = "online";
   let api;
 
   if (tieneFb && window.firebase) {
-    modo = "online";
     firebase.initializeApp(cfg.FIREBASE);
     const database = firebase.database();
     const ref = (p) => database.ref(p ? ROOT + "/" + p : ROOT);
@@ -84,68 +83,21 @@
       onConnection(cb) { database.ref(".info/connected").on("value", (s) => cb(!!s.val())); }
     };
   } else {
-    if (tieneFb) modo = "error"; // hay config pero no se pudo cargar Firebase
-    const KEY = "cena.local.v1";
-    const leer = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-    const guardar = (o) => localStorage.setItem(KEY, JSON.stringify(o));
-    const partes = (p) => (p ? p.split("/").filter(Boolean) : []);
-    const getAt = (o, ps) => {
-      for (const k of ps) { if (o == null || typeof o !== "object") return null; o = o[k]; }
-      if (o === undefined) return null;
-      if (o && typeof o === "object" && !Object.keys(o).length) return null;
-      return o;
-    };
-    const prune = (o) => {
-      for (const k of Object.keys(o)) {
-        if (o[k] && typeof o[k] === "object") { prune(o[k]); if (!Object.keys(o[k]).length) delete o[k]; }
-      }
-    };
-    const oyentes = [];
-    const avisar = () => {
-      const data = leer();
-      oyentes.forEach((l) => {
-        const v = getAt(data, l.ps);
-        const s = JSON.stringify(v);
-        if (s !== l.ult) { l.ult = s; l.cb(v === null ? null : JSON.parse(s)); }
-      });
-    };
-    window.addEventListener("storage", (e) => { if (e.key === KEY) avisar(); });
+    // Sin Firebase no hay juego: se avisa en pantalla y no se guarda nada.
+    modo = "error";
     api = {
-      on(p, cb) {
-        const l = { ps: partes(p), cb, ult: undefined };
-        oyentes.push(l);
-        setTimeout(() => { const v = getAt(leer(), l.ps); l.ult = JSON.stringify(v); cb(v); }, 0);
-        return () => { const i = oyentes.indexOf(l); if (i >= 0) oyentes.splice(i, 1); };
-      },
-      set(p, v) {
-        const ps = partes(p);
-        let data = leer();
-        if (!ps.length) data = {};
-        else {
-          let cur = data;
-          for (let i = 0; i < ps.length - 1; i++) {
-            if (cur[ps[i]] == null || typeof cur[ps[i]] !== "object") cur[ps[i]] = {};
-            cur = cur[ps[i]];
-          }
-          const last = ps[ps.length - 1];
-          if (v === null) delete cur[last]; else cur[last] = JSON.parse(JSON.stringify(v));
-          prune(data);
-        }
-        guardar(data); avisar();
-        return Promise.resolve();
-      },
-      onConnection(cb) { cb(true); }
+      on() { return () => {}; },
+      set() { return Promise.reject(new Error("sin conexión")); },
+      onConnection(cb) { cb(false); }
     };
   }
 
-  /* Banner de aviso cuando no hay conexión real al servidor */
+  /* Banner de aviso si no se pudo conectar con el servidor */
   function banner() {
     if (modo === "online") return;
     const b = document.createElement("div");
-    b.className = "banner " + (modo === "error" ? "err" : "");
-    b.textContent = modo === "error"
-      ? "⚠️ No se pudo cargar Firebase (¿sin internet?). Los celulares NO están sincronizados."
-      : "🧪 Modo local de prueba: configurá Firebase en js/config.js para conectar los celulares.";
+    b.className = "banner err";
+    b.textContent = "⚠️ No se pudo conectar con Firebase (¿sin internet o falta configurarlo en js/config.js?). Los celulares NO están sincronizados.";
     document.body.prepend(b);
   }
 

@@ -43,5 +43,5 @@ El botón ⚙️ permite saltar a una pregunta, volver a la sala de espera o **r
 - Nadie puede votarse a sí mismo. Quien no esté en la lista entra como invitado/a.
 - Cada persona tiene un solo voto por pregunta (si cambia de celular y elige el mismo nombre, se mantiene su voto).
 - La clave del panel es una barrera simple, pensada para un juego entre compañeros, no para datos sensibles.
-- Sin Firebase configurado la app funciona en **modo local** (se ve un aviso amarillo): sirve para probar en un mismo navegador, pero no conecta celulares distintos.
+- Si no hay conexión con Firebase, la página muestra un aviso rojo arriba y el juego no funciona hasta que vuelva internet.
 - Probá todo el día anterior con 2 o 3 celulares y reiniciá antes de la cena.
