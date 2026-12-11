@@ -43,9 +43,15 @@ window.EMPLEADOS = [
   "Milena Zelarayan",
   "Pablo Lopez",
   "Javier Dangelo",
-  "Jose Ignacio Cascarado",
+  "Jose Ignacio Cascardo",
   "Sofia Miquelarena",
   "Nicolas Lopez",
   "Julieta Godoy",
-  "Mauricio Bueno"
+  "Mauricio Bueno",
+  "Matias Moneo",
+  "Patricia Gomez",
+  "Mirtha Contreras",
+  "Rodrigo Soria",
+  "Francisco Alegre Obligado",
+  "Rafael Stratta"
 ];
