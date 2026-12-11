@@ -4,7 +4,6 @@
    Se muestran ordenados alfabéticamente.
    ============================================================ */
 window.EMPLEADOS = [
-  "Alberto Garcia",
   "Javier Heredia",
   "Victoria Delfino",
   "Fabricio Reartes",
@@ -13,11 +12,9 @@ window.EMPLEADOS = [
   "Erardo Bozzano",
   "Ariel Reartes",
   "Roque Fuentes",
-  "Eduardo Oliva",
   "Priscila Delfino",
   "Gonzalo Cortes",
   "Fabricio Picciuolo",
-  "Eric Sassone",
   "Adriana Ortiz",
   "Cristian Gonzalez",
   "Misael Santillan",
@@ -28,12 +25,9 @@ window.EMPLEADOS = [
   "Nicolas Rossi",
   "Julio Bengolea",
   "Ignacio Acevedo",
-  "Agustin Bozzone",
   "Julia Luna",
-  "Julieta Perez",
   "Dardo Della Rosa",
   "Alexis Olmos",
-  "Juan Pretei",
   "Luca Bazzoli",
   "Joaquin Garcia",
   "Carlos Barrionuevo",
