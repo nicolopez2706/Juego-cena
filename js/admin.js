@@ -177,7 +177,7 @@
   /* --- Resultados --- */
   function top5(q) {
     const { arr, total } = ranking(q);
-    return { top: arr.filter((x) => x.rank <= 5).slice(0, 6), total };
+    return { top: arr.filter((x) => x.rank <= 3).slice(0, 4), total };
   }
   function vistaResultados() {
     const q = estado.q, P = PREGUNTAS[q];
